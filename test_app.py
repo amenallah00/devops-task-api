@@ -1,0 +1,35 @@
+import pytest
+from fastapi.testclient import TestClient
+
+import app as app_module
+
+client = TestClient(app_module.app)
+
+
+@pytest.fixture(autouse=True)
+def reset_state():
+    app_module.items.clear()
+    app_module.next_id = 1
+
+
+def test_health():
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+
+def test_create_and_list_items():
+    r = client.post("/items", json={"name": "Task 1"})
+    assert r.status_code == 201
+    assert r.json()["id"] == 1
+    assert len(client.get("/items").json()) == 1
+
+
+def test_delete_item():
+    client.post("/items", json={"name": "Task 1"})
+    assert client.delete("/items/1").status_code == 204
+    assert client.get("/items").json() == []
+
+
+def test_delete_missing_item():
+    assert client.delete("/items/99").status_code == 404
