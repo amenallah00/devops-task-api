@@ -1,0 +1,8 @@
+﻿api-1  | INFO:     Started server process [1]
+api-1  | INFO:     Waiting for application startup.
+api-1  | INFO:     Application startup complete.
+api-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+api-1  | {"timestamp": "2026-12-12T14:25:40", "level": "INFO", "message": "request", "method": "GET", "path": "/health", "status": 200, "duration_ms": 0.84, "trace_id": "a5170cbe7d44f31066a4cb015fd4ef2e"}
+api-1  | {"timestamp": "2026-12-12T14:25:40", "level": "INFO", "message": "request", "method": "POST", "path": "/items", "status": 201, "duration_ms": 1.85, "trace_id": "aae6088aef0a00e9b319d0501bc05e2d"}
+api-1  | {"timestamp": "2026-12-12T14:25:40", "level": "INFO", "message": "request", "method": "GET", "path": "/items", "status": 200, "duration_ms": 0.83, "trace_id": "6385ce6d2852505f7a63ec41babcc9b2"}
+api-1  | {"timestamp": "2026-12-12T14:25:41", "level": "INFO", "message": "request", "method": "DELETE", "path": "/items/99", "status": 404, "duration_ms": 0.87, "trace_id": "3e3d0e9c56ff05884a69bf6a33917dbc"}

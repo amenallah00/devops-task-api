@@ -1,13 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
-
+from opentelemetry import trace
 import json
 import logging
-
 import app as app_module
 
 client = TestClient(app_module.app)
-
 
 @pytest.fixture(autouse=True)
 def reset_state():
@@ -51,3 +49,9 @@ def test_json_log_format():
     assert out["level"] == "INFO"
     assert out["status"] == 200
     assert "timestamp" in out
+
+def test_log_includes_trace_id():
+    with trace.get_tracer("test").start_as_current_span("test-span"):
+        record = logging.LogRecord("api", logging.INFO, "", 0, "request", None, None)
+        out = json.loads(app_module.JsonFormatter().format(record))
+    assert len(out["trace_id"]) == 32
