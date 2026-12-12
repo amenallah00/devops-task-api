@@ -33,3 +33,10 @@ def test_delete_item():
 
 def test_delete_missing_item():
     assert client.delete("/items/99").status_code == 404
+
+def test_metrics_endpoint():
+    client.get("/health")
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    assert "http_requests_total" in r.text
+    assert "http_request_duration_seconds" in r.text
