@@ -82,6 +82,8 @@ async def observability_middleware(request: Request, call_next):
                 "duration_ms": round(duration * 1000, 2),
             }},
         )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return response
 
 
