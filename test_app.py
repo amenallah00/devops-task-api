@@ -1,6 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
+import json
+import logging
+
 import app as app_module
 
 client = TestClient(app_module.app)
@@ -40,3 +43,11 @@ def test_metrics_endpoint():
     assert r.status_code == 200
     assert "http_requests_total" in r.text
     assert "http_request_duration_seconds" in r.text
+
+def test_json_log_format():
+    record = logging.LogRecord("api", logging.INFO, "", 0, "request", None, None)
+    record.fields = {"method": "GET", "path": "/health", "status": 200}
+    out = json.loads(app_module.JsonFormatter().format(record))
+    assert out["level"] == "INFO"
+    assert out["status"] == 200
+    assert "timestamp" in out
