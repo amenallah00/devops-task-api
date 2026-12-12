@@ -48,6 +48,13 @@ jobs:
             curl -sf http://localhost:8000/health && break
             sleep 1
           done
+      - name: Pull ZAP image (with retries)
+        run: |
+          for i in 1 2 3 4 5; do
+            docker pull ghcr.io/zaproxy/zaproxy:stable && break
+            echo "Pull failed, retrying in 10s ($i/5)..."
+            sleep 10
+          done
       - name: Run OWASP ZAP API scan
         run: |
           chmod 777 "$PWD"
