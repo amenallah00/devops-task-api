@@ -1,8 +1,31 @@
+import json
+import logging
 import time
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        entry = {
+            "timestamp": self.formatTime(record, "%Y-%m-%dT%H:%M:%S"),
+            "level": record.levelname,
+            "message": record.getMessage(),
+        }
+        entry.update(getattr(record, "fields", {}))
+        if record.exc_info:
+            entry["exception"] = self.formatException(record.exc_info)
+        return json.dumps(entry)
+
+
+handler = logging.StreamHandler()
+handler.setFormatter(JsonFormatter())
+logger = logging.getLogger("api")
+logger.setLevel(logging.INFO)
+logger.addHandler(handler)
+logger.propagate = False
 
 app = FastAPI(title="Items API")
 
@@ -19,13 +42,31 @@ class ItemIn(BaseModel):
 
 
 @app.middleware("http")
-async def metrics_middleware(request: Request, call_next):
+async def observability_middleware(request: Request, call_next):
     start = time.perf_counter()
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception(
+            "unhandled error",
+            extra={"fields": {"method": request.method, "path": request.url.path}},
+        )
+        raise
+    duration = time.perf_counter() - start
     route = request.scope.get("route")
     path = route.path if route else "unmatched"
     REQUESTS.labels(request.method, path, response.status_code).inc()
-    LATENCY.labels(request.method, path).observe(time.perf_counter() - start)
+    LATENCY.labels(request.method, path).observe(duration)
+    if request.url.path != "/metrics":
+        logger.info(
+            "request",
+            extra={"fields": {
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "duration_ms": round(duration * 1000, 2),
+            }},
+        )
     return response
 
 
