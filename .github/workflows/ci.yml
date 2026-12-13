@@ -69,8 +69,30 @@ jobs:
           name: zap-report
           path: zap-report.html
 
+  k8s:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1.10.0
+        with:
+          cluster_name: ci
+      - name: Build image and load it into the cluster
+        run: |
+          docker build -t devops-task-api:local .
+          kind load docker-image devops-task-api:local --name ci
+      - name: Deploy manifests
+        run: |
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/items-api --timeout=120s
+      - name: Smoke test
+        run: |
+          kubectl port-forward svc/items-api 8080:8000 &
+          sleep 5
+          curl -f http://localhost:8080/health
+
   docker:
-    needs: [test, sast, dast]
+    needs: [test, sast, dast, k8s]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
