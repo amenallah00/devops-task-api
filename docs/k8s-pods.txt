@@ -1,0 +1,6 @@
+﻿NAME                         READY   STATUS    RESTARTS   AGE    IP           NODE                   NOMINATED NODE   READINESS GATES
+items-api-6887dcb768-cjvrm   1/1     Running   0          110s   10.244.0.6   devops-control-plane   <none>           <none>
+items-api-6887dcb768-d55tz   1/1     Running   0          110s   10.244.0.5   devops-control-plane   <none>           <none>
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE
+items-api    NodePort    10.96.155.22   <none>        8000:30080/TCP   111s
+kubernetes   ClusterIP   10.96.0.1      <none>        443/TCP          23h
